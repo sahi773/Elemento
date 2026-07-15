@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Periodic Table Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.3s;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .active {
+            display: block;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+            text-align: center;
+            animation: fadeIn .5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #1565C0;
+            font-size: 32px;
+        }
+
+        h2 {
+            margin: 20px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 18px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            background: #2196F3;
+            color: white;
+            font-weight: bold;
+            transition: .3s;
+        }
+
+        button:hover {
+            background: #1565C0;
+            transform: scale(1.03);
+        }
+
+        button:active {
+            transform: scale(.95);
+        }
+
+        .levelBtn {
+            position: relative;
+            background: #2196F3;
+            border-radius: 15px;
+            font-size: 20px;
+            padding: 15px;
+            transition: .3s;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, .15);
+        }
+
+        .levelBtn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, .2);
+        }
+
+        .locked {
+            background: #777 !important;
+            cursor: not-allowed;
+        }
+
+        .progress {
+            width: 100%;
+            height: 18px;
+            background: #ddd;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        #progressBar {
+            height: 100%;
+            width: 0%;
+            background: #4CAF50;
+            transition: width .5s ease;
+        }
+
+        #timer {
+            font-size: 22px;
+            font-weight: bold;
+            color: red;
+            margin: 15px;
+        }
+
+        #score, #lives, #streak, #xp, #badge {
+            font-size: 18px;
+            font-weight: bold;
+            padding: 8px;
+            border-radius: 10px;
+            margin: 5px;
+        }
+
+        #result {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .option {
+            background: #2196F3;
+            transition: .3s;
+        }
+        
+        .option:hover {
+            transform: scale(1.03);
+        }
+
+        .correct {
+            background: #4CAF50 !important;
+            animation: pop .3s;
+        }
+
+        .wrong {
+            background: #E53935 !important;
+            animation: shake .3s;
+        }
+
+        @keyframes pop {
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+        }
+
+        #question {
+            background: #f1f1f1;
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        #final h1 {
+            animation: zoom .5s;
+        }
+
+        @keyframes zoom {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        #stars {
+            font-size: 35px;
+            margin: 15px;
+            animation: starPop .5s;
+        }
+
+        @keyframes starPop {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        #achievements {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 15px;
+            background: #f5f5f5;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* Dark Mode Styles */
+        .dark {
+            background: #121212;
+            color: white;
+        }
+
+        .dark .container {
+            background: #1e1e1e;
+            color: white;
+        }
+
+        .dark button {
+            background: #673ab7;
+        }
+
+        .dark button:hover {
+            background: #512da8;
+        }
+
+        .dark #question {
+            background: #333;
+        }
+
+        .dark #achievements {
+            background: #333;
+        }
+
+        @media(max-width:600px) {
+            .container { width: 90%; padding: 20px; }
+            h1 { font-size: 25px; }
+            button { font-size: 16px; }
+        }
+    </style>
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+<div class="container">
+    <!-- HOME SCREEN -->
+    <div id="home" class="screen active">
+        <h1>🧪 Periodic Table Quiz</h1>
+        <p style="margin-bottom:20px">118 Elements Quiz</p>
+        <button onclick="showLevels()">▶ Start Quiz</button>
+        <button onclick="toggleDarkMode()">🌙 Dark Mode</button>
+        <button onclick="practiceMode()">🎲 Practice Mode</button>
+    </div>
+
+    <!-- LEVELS SCREEN -->
+    <div id="levels" class="screen">
+        <h1>Select Level</h1>
+        <button class="levelBtn" onclick="startQuiz(1)">🟢 Level 1</button>
+        <button class="levelBtn locked" id="l2">🔵 Level 2 🔒</button>
+        <button class="levelBtn locked" id="l3">🟡 Level 3 🔒</button>
+        <button class="levelBtn locked" id="l4">🟠 Level 4 🔒</button>
+        <button class="levelBtn locked" id="l5">🔴 Level 5 🔒</button>
+        <button class="levelBtn locked" id="l6">⚫ Level 6 🔒</button>
+        <button onclick="goHome()">🏠 Home</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz" class="screen">
+        <div id="scoreBox">
+            <div id="score">⭐ Score : 0</div>
+            <div id="lives">❤️ Lives : 3</div>
+            <div id="streak">🔥 Streak : 0</div>
+            <div id="xp">⚡ XP : 0</div>
+            <div id="badge">🏅 Beginner</div>
+        </div>
+        <div id="timer">⏱️ 15 s</div>
+        <div class="progress">
+            <div id="progressBar"></div>
+        </div>
+        <div id="progressText">Question 1/20</div>
+        <h2 id="question"></h2>
+        <div id="options"></div>
+        <div id="result"></div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="final" class="screen">
+        <div id="stars">⭐</div>
+        <h1>🏆 Quiz Finished</h1>
+        <h2 id="finalScore"></h2>
+        <h2 id="percentage"></h2>
+        <h2 id="grade"></h2>
+        
+        <button onclick="shareScore()">📤 Share Score</button>
+        <button onclick="playAgain()">🔄 Play Again</button>
+        <button onclick="goHome()">🏠 Home</button>
+        <button onclick="examMode()">📝 Exam Mode</button>
+
+        <div id="achievements">
+            🏆 Achievements
+            <p id="trophyText">No Trophy Yet</p>
+        </div>
+    </div>
+</div>
+
+<!-- Audio elements for feedback -->
+<audio id="correctSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="wrongSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+let level = 1;
+let score = 0;
+let current = 0;
+let lives = 3;
+let streak = 0;
+let xp = 0;
+let timer;
+let timeLeft = 15;
+let answered = false;
+let currentQuiz = [];
+
+const levels = {
+    1: [
+        { question:"Hydrogen", options:["H","He","Hg","Ho"], answer:"H" },
+        { question:"Helium", options:["He","H","Li","Be"], answer:"He" },
+        { question:"Lithium", options:["Li","L","La","Lu"], answer:"Li" },
+        { question:"Beryllium", options:["Be","B","Br","Bi"], answer:"Be" },
+        { question:"Boron", options:["Bo","B","Ba","Bi"], answer:"B" },
+        { question:"Carbon", options:["Ca","C","Co","Cr"], answer:"C" },
+        { question:"Nitrogen", options:["Ni","N","Na","Ne"], answer:"N" },
+        { question:"Oxygen", options:["O","Os","Og","Ox"], answer:"O" },
+        { question:"Fluorine", options:["F","Fe","Fr","Fl"], answer:"F" },
+        { question:"Neon", options:["Ne","N","No","Na"], answer:"Ne" },
+        { question:"Sodium", options:["Na","So","S","Nd"], answer:"Na" },
+        { question:"Magnesium", options:["Mg","Mn","Mo","Md"], answer:"Mg" },
+        { question:"Aluminium", options:["Al","Au","Ag","Am"], answer:"Al" },
+        { question:"Silicon", options:["Si","S","Sc","Sn"], answer:"Si" },
+        { question:"Phosphorus", options:["P","Po","Pt","Pb"], answer:"P" },
+        { question:"Sulfur", options:["S","Si","Sr","Sc"], answer:"S" },
+        { question:"Chlorine", options:["Cl","C","Cr","Ca"], answer:"Cl" },
+        { question:"Argon", options:["Ar","Ag","Al","Au"], answer:"Ar" },
+        { question:"Potassium", options:["K","Kr","Ca","P"], answer:"K" },
+        { question:"Calcium", options:["Ca","C","Cl","Cd"], answer:"Ca" }
+    ],
+    2: [
+        { question:"Scandium", options:["Sc","Si","S","Se"], answer:"Sc" },
+        { question:"Titanium", options:["Ti","Tl","Tm","Tb"], answer:"Ti" },
+        { question:"Vanadium", options:["V","Va","Vi","Vr"], answer:"V" },
+        { question:"Chromium", options:["Cr","C","Ca","Cu"], answer:"Cr" },
+        { question:"Manganese", options:["Mn","Mg","Mo","Md"], answer:"Mn" },
+        { question:"Iron", options:["Fe","Ir","In","Fr"], answer:"Fe" },
+        { question:"Cobalt", options:["Co","Cu","Cr","Ca"], answer:"Co" },
+        { question:"Nickel", options:["Ni","Ne","Na","Nb"], answer:"Ni" },
+        { question:"Copper", options:["Cu","Co","Cr","Ca"], answer:"Cu" },
+        { question:"Zinc", options:["Zn","Zr","Ze","Zi"], answer:"Zn" },
+        { question:"Gallium", options:["Ga","Ge","Gd","Ag"], answer:"Ga" },
+        { question:"Germanium", options:["Ge","Ga","G","Gd"], answer:"Ge" },
+        { question:"Arsenic", options:["As","At","Ag","Al"], answer:"As" },
+        { question:"Selenium", options:["Se","Si","Sc","Sm"], answer:"Se" },
+        { question:"Bromine", options:["Br","B","Ba","Bi"], answer:"Br" },
+        { question:"Krypton", options:["Kr","K","Ar","Rn"], answer:"Kr" },
+        { question:"Rubidium", options:["Rb","Ru","Ra","Re"], answer:"Rb" },
+        { question:"Strontium", options:["Sr","Sc","Sm","Sn"], answer:"Sr" },
+        { question:"Yttrium", options:["Y","Yb","Yn","Yu"], answer:"Y" },
+        { question:"Zirconium", options:["Zr","Zn","Z","Ze"], answer:"Zr" }
+    ],
+    3: [
+        { question:"Niobium", options:["Nb","Nd","Ne","Ni"], answer:"Nb" },
+        { question:"Molybdenum", options:["Mo","Mn","Mg","Md"], answer:"Mo" },
+        { question:"Technetium", options:["Tc","Te","Ti","Tb"], answer:"Tc" },
+        { question:"Ruthenium", options:["Ru","Rb","Re","Rn"], answer:"Ru" },
+        { question:"Rhodium", options:["Rh","Rn","Rb","Ru"], answer:"Rh" },
+        { question:"Palladium", options:["Pd","Pb","Pt","Po"], answer:"Pd" },
+        { question:"Silver", options:["Ag","Au","Al","Ar"], answer:"Ag" },
+        { question:"Cadmium", options:["Cd","Ca","Cr","Co"], answer:"Cd" },
+        { question:"Indium", options:["In","Ir","I","Ino"], answer:"In" },
+        { question:"Tin", options:["Sn","Si","S","Sr"], answer:"Sn" },
+        { question:"Antimony", options:["Sb","Sn","Sc","Se"], answer:"Sb" },
+        { question:"Tellurium", options:["Te","Ti","Tb","Tm"], answer:"Te" },
+        { question:"Iodine", options:["I","In","Ir","It"], answer:"I" },
+        { question:"Xenon", options:["Xe","X","Xn","Xu"], answer:"Xe" },
+        { question:"Cesium", options:["Cs","Ce","Ca","Cr"], answer:"Cs" },
+        { question:"Barium", options:["Ba","Be","Bi","Br"], answer:"Ba" },
+        { question:"Lanthanum", options:["La","Lu","Li","Lr"], answer:"La" },
+        { question:"Cerium", options:["Ce","Cs","Ca","Cr"], answer:"Ce" },
+        { question:"Praseodymium", options:["Pr","Pm","Pt","Pd"], answer:"Pr" },
+        { question:"Neodymium", options:["Nd","Nb","Ne","Ni"], answer:"Nd" }
+    ],
+    4: [
+        { question:"Promethium", options:["Pm","Pr","Pd","Pt"], answer:"Pm" },
+        { question:"Samarium", options:["Sm","Sn","Sc","Sr"], answer:"Sm" },
+        { question:"Europium", options:["Eu","Er","Es","Eb"], answer:"Eu" },
+        { question:"Gadolinium", options:["Gd","Ga","Ge","G"], answer:"Gd" },
+        { question:"Terbium", options:["Tb","Tm","Te","Ti"], answer:"Tb" },
+        { question:"Dysprosium", options:["Dy","Db","Ds","Dm"], answer:"Dy" },
+        { question:"Holmium", options:["Ho","H","Hs","Hg"], answer:"Ho" },
+        { question:"Erbium", options:["Er","Eu","Es","Eb"], answer:"Er" },
+        { question:"Thulium", options:["Tm","Tb","Te","Ti"], answer:"Tm" },
+        { question:"Ytterbium", options:["Yb","Y","Yn","Yu"], answer:"Yb" },
+        { question:"Lutetium", options:["Lu","La","Li","Lr"], answer:"Lu" },
+        { question:"Hafnium", options:["Hf","Hg","Ho","Hs"], answer:"Hf" },
+        { question:"Tantalum", options:["Ta","Tb","Tc","Ti"], answer:"Ta" },
+        { question:"Tungsten", options:["W","Wt","Wo","Tu"], answer:"W" },
+        { question:"Rhenium", options:["Re","Rh","Rb","Rn"], answer:"Re" },
+        { question:"Osmium", options:["Os","O","Og","Ox"], answer:"Os" },
+        { question:"Iridium", options:["Ir","In","I","Fe"], answer:"Ir" },
+        { question:"Platinum", options:["Pt","Pd","Po","Pb"], answer:"Pt" },
+        { question:"Gold", options:["Au","Ag","Al","Ar"], answer:"Au" },
+        { question:"Mercury", options:["Hg","He","Ho","Hf"], answer:"Hg" }
+    ],
+    5: [
+        { question:"Thallium", options:["Tl","Ti","Tm","Tb"], answer:"Tl" },
+        { question:"Lead", options:["Pb","Pd","Pt","Po"], answer:"Pb" },
+        { question:"Bismuth", options:["Bi","Be","Ba","Br"], answer:"Bi" },
+        { question:"Polonium", options:["Po","Pd","Pb","Pt"], answer:"Po" },
+        { question:"Astatine", options:["At","Ac","Ag","Ar"], answer:"At" },
+        { question:"Radon", options:["Rn","Ra","Re","Ru"], answer:"Rn" },
+        { question:"Francium", options:["Fr","Fe","Fm","F"], answer:"Fr" },
+        { question:"Radium", options:["Ra","Rb","Re","Rn"], answer:"Ra" },
+        { question:"Actinium", options:["Ac","Ag","At","Al"], answer:"Ac" },
+        { question:"Thorium", options:["Th","Ti","Tb","Tm"], answer:"Th" },
+        { question:"Protactinium", options:["Pa","Pb","Pd","Pt"], answer:"Pa" },
+        { question:"Uranium", options:["U","Un","Ur","Up"], answer:"U" },
+        { question:"Neptunium", options:["Np","Nb","Nd","Ni"], answer:"Np" },
+        { question:"Plutonium", options:["Pu","Pb","Pd","Pt"], answer:"Pu" },
+        { question:"Americium", options:["Am","Ag","Ar","Al"], answer:"Am" },
+        { question:"Curium", options:["Cm","Ca","Cr","Cu"], answer:"Cm" },
+        { question:"Berkelium", options:["Bk","Be","Ba","Bi"], answer:"Bk" },
+        { question:"Californium", options:["Cf","Ca","Cl","Cr"], answer:"Cf" },
+        { question:"Einsteinium", options:["Es","Er","Eu","E"], answer:"Es" },
+        { question:"Fermium", options:["Fm","Fe","Fr","F"], answer:"Fm" }
+    ],
+    6: [
+        { question:"Mendelevium", options:["Md","Mo","Mn","Mg"], answer:"Md" },
+        { question:"Nobelium", options:["No","Ne","Nb","Ni"], answer:"No" },
+        { question:"Lawrencium", options:["Lr","La","Li","Lu"], answer:"Lr" },
+        { question:"Rutherfordium", options:["Rf","Rn","Re","Ru"], answer:"Rf" },
+        { question:"Dubnium", options:["Db","Dy","Ds","D"], answer:"Db" },
+        { question:"Seaborgium", options:["Sg","Sb","Sc","Sm"], answer:"Sg" },
+        { question:"Bohrium", options:["Bh","Bi","Ba","Be"], answer:"Bh" },
+        { question:"Hassium", options:["Hs","Hg","Ho","Hf"], answer:"Hs" },
+        { question:"Meitnerium", options:["Mt","Md","Mo","Mn"], answer:"Mt" },
+        { question:"Darmstadtium", options:["Ds","Db","Dy","D"], answer:"Ds" },
+        { question:"Roentgenium", options:["Rg","Rn","Rh","Ru"], answer:"Rg" },
+        { question:"Copernicium", options:["Cn","Co","Cr","Ca"], answer:"Cn" },
+        { question:"Nihonium", options:["Nh","No","Nb","Ni"], answer:"Nh" },
+        { question:"Flerovium", options:["Fl","F","Fr","Fe"], answer:"Fl" },
+        { question:"Moscovium", options:["Mc","Mn","Mo","Mg"], answer:"Mc" },
+        { question:"Livermorium", options:["Lv","La","Li","Lu"], answer:"Lv" },
+        { question:"Tennessine", options:["Ts","Te","Tb","Ti"], answer:"Ts" },
+        { question:"Oganesson", options:["Og","Os","O","On"], answer:"Og" }
+    ]
+};
+
+function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+function showLevels() {
+    loadProgress();
+    showScreen("levels");
+}
+
+function startQuiz(lvl) {
+    level = lvl;
+    score = 0;
+    current = 0;
+    xp = 0;
+    lives = 3;
+    streak = 0;
+    updateXP();
+    updateGameStats();
+    answered = false;
+    currentQuiz = [...levels[level]];
+    shuffle(currentQuiz);
+    showScreen("quiz");
+    loadQuestion();
+}
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function updateProgress() {
+    let percent = (current / currentQuiz.length) * 100;
+    document.getElementById("progressBar").style.width = percent + "%";
+    document.getElementById("progressText").innerHTML = "Question " + (current + 1) + " / " + currentQuiz.length;
+}
+
+function startTimer() {
+    clearInterval(timer);
+    timeLeft = (level == "Exam") ? 20 : 15;
+    document.getElementById("timer").innerHTML = "⏱️ " + timeLeft + " s";
+
+    timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").innerHTML = "⏱️ " + timeLeft + " s";
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            answered = true;
+            document.getElementById("result").style.color = "orange";
+            document.getElementById("result").innerHTML = "⌛ Time's Up!";
+            setTimeout(() => {
+                current++;
+                loadQuestion();
+            }, 1000);
+        }
+    }, 1000);
+}
+
+function loadQuestion() {
+    clearInterval(timer);
+    answered = false;
+    if (current >= currentQuiz.length) {
+        showResult();
+        return;
+    }
+    updateProgress();
+    document.getElementById("score").innerHTML = "⭐ Score : " + score;
+    document.getElementById("result").innerHTML = "";
+
+    let q = currentQuiz[current];
+    document.getElementById("question").innerHTML = q.question;
+    let options = [...q.options];
+    shuffle(options);
+
+    let html = "";
+    options.forEach(op => {
+        html += `<button class="option" onclick="checkAnswer(this,'${op}')">${op}</button>`;
+    });
+    document.getElementById("options").innerHTML = html;
+    startTimer();
+}
+
+function checkAnswer(btn, ans) {
+    if (answered) return;
+    answered = true;
+    clearInterval(timer);
+
+    let q = currentQuiz[current];
+    let buttons = document.querySelectorAll(".option");
+    buttons.forEach(b => {
+        b.disabled = true;
+        if (b.innerHTML === q.answer) b.classList.add("correct");
+    });
+
+    if (ans === q.answer) {
+        score++;
+        xp += 10;
+        streak++;
+        updateXP();
+        if (streak >= 5) { score++; streak = 0; }
+        document.getElementById("correctSound").play().catch(()=>{});
+        document.getElementById("result").innerHTML = "✅ Correct";
+        document.getElementById("result").style.color = "green";
+        btn.classList.add("correct");
+    } else {
+        btn.classList.add("wrong");
+        document.getElementById("wrongSound").play().catch(()=>{});
+        document.getElementById("result").innerHTML = "❌ Wrong! Correct: " + q.answer;
+        document.getElementById("result").style.color = "red";
+        lives--;
+        streak = 0;
+        if (lives <= 0) {
+            setTimeout(() => { alert("💔 Game Over!"); showResult(); }, 500);
+            return;
+        }
+    }
+    updateGameStats();
+    setTimeout(() => { current++; loadQuestion(); }, 1200);
+}
+
+function updateXP() {
+    document.getElementById("xp").innerHTML = "⚡ XP : " + xp;
+    if(xp >= 100) document.getElementById("badge").innerHTML = "🏅 Expert";
+    updateTrophy();
+}
+
+function updateGameStats() {
+    document.getElementById("lives").innerHTML = "❤️ Lives : " + lives;
+    document.getElementById("streak").innerHTML = "🔥 Streak : " + streak;
+    document.getElementById("score").innerHTML = "⭐ Score : " + score;
+}
+
+function showResult() {
+    clearInterval(timer);
+    let total = currentQuiz.length;
+    let percentage = total > 0 ? Math.round((score / total) * 100) : 0;
+    showStars(percentage);
+
+    let grade = "F";
+    if (percentage >= 90) grade = "A+";
+    else if (percentage >= 80) grade = "A";
+    else if (percentage >= 70) grade = "B";
+    else if (percentage >= 60) grade = "C";
+    else if (percentage >= 50) grade = "D";
+
+    saveProgress();
+    showScreen("final");
+
+    document.getElementById("finalScore").innerHTML = "⭐ Score : " + score + " / " + total;
+    document.getElementById("percentage").innerHTML = "📊 Percentage : " + percentage + "%";
+    document.getElementById("grade").innerHTML = "🏆 Grade : " + grade;
+
+    if (percentage >= 70 && typeof confetti === 'function') {
+        confetti();
+    }
+}
+
+function showStars(percentage) {
+    let stars = "⭐";
+    if (percentage >= 90) stars = "⭐⭐⭐⭐⭐";
+    else if (percentage >= 75) stars = "⭐⭐⭐⭐";
+    else if (percentage >= 60) stars = "⭐⭐⭐";
+    else if (percentage >= 40) stars = "⭐⭐";
+    document.getElementById("stars").innerHTML = stars;
+}
+
+function saveProgress() {
+    let highScore = Number(localStorage.getItem("highScore")) || 0;
+    if (score > highScore) localStorage.setItem("highScore", score);
+
+    let unlocked = Number(localStorage.getItem("unlockedLevel")) || 1;
+    if (score >= 14 && level == unlocked && unlocked < 6) {
+        localStorage.setItem("unlockedLevel", unlocked + 1);
+        checkAchievement(unlocked + 1);
+    }
+}
+
+function loadProgress() {
+    let unlocked = Number(localStorage.getItem("unlockedLevel")) || 1;
+    for (let i = 2; i <= 6; i++) {
+        let btn = document.getElementById("l" + i);
+        if(btn) {
+            if (i <= unlocked) {
+                btn.classList.remove("locked");
+                btn.onclick = function () { startQuiz(i); };
+                btn.innerHTML = "Level " + i;
+            } else {
+                btn.classList.add("locked");
+                btn.onclick = null;
+                btn.innerHTML = "Level " + i + " 🔒";
+            }
+        }
+    }
+}
+
+function checkAchievement(unlocked) {
+    if (unlocked >= 6) alert("👑 Achievement Unlocked!\n\nPeriodic Table Master");
+    else if (unlocked >= 4) alert("🥇 Achievement Unlocked!\n\nElement Expert");
+    else if (unlocked >= 2) alert("🥈 Achievement Unlocked!\n\nChemistry Beginner");
+}
+
+function playAgain() {
+    showLevels();
+}
+
+function goHome() {
+    clearInterval(timer);
+    showScreen("home");
+}
+
+function practiceMode() {
+    let allQuestions = [];
+    for (let i = 1; i <= 6; i++) {
+        if(levels[i]) allQuestions = allQuestions.concat(levels[i]);
+    }
+    shuffle(allQuestions);
+    currentQuiz = allQuestions.slice(0, 20);
+    score = 0; current = 0; level = 0; lives = 3; streak = 0; answered = false;
+    updateGameStats();
+    showScreen("quiz");
+    loadQuestion();
+}
+
+function examMode() {
+    let allQuestions = [];
+    for (let i = 1; i <= 6; i++) {
+        if(levels[i]) allQuestions = allQuestions.concat(levels[i]);
+    }
+    shuffle(allQuestions);
+    currentQuiz = allQuestions.slice(0, 20);
+    score = 0; current = 0; level = "Exam"; lives = 3; streak = 0;
+    updateGameStats();
+    showScreen("quiz");
+    loadQuestion();
+}
+
+function toggleDarkMode() {
+    document.body.classList.toggle("dark");
+    localStorage.setItem("darkMode", document.body.classList.contains("dark"));
+}
+
+function updateTrophy() {
+    let trophy = "🏆 No Trophy Yet";
+    if (xp >= 500) trophy = "👑 Periodic Table Champion";
+    else if (xp >= 300) trophy = "🥇 Element Master";
+    else if (xp >= 150) trophy = "🥈 Chemistry Expert";
+    else if (xp >= 50) trophy = "🥉 First Step";
+
+    document.getElementById("trophyText").innerHTML = trophy;
+    localStorage.setItem("trophy", trophy);
+}
+
+function loadTrophy() {
+    let trophy = localStorage.getItem("trophy") || "🏆 No Trophy Yet";
+    document.getElementById("trophyText").innerHTML = trophy;
+}
+
+function shareScore() {
+    let total = currentQuiz.length;
+    let percentage = total > 0 ? Math.round((score / total) * 100) : 0;
+    let text = "🏆 Periodic Table Quiz\n\n⭐ Score : " + score + " / " + total + "\n📊 Percentage : " + percentage + "%";
+    if (navigator.share) {
+        navigator.share({ title: "Periodic Table Quiz", text: text });
+    } else {
+        alert(text);
+    }
+}
+
+// Initial Load
+if (localStorage.getItem("darkMode") == "true") {
+    document.body.classList.add("dark");
+}
+loadTrophy();
+loadProgress();
+</script>
+</body>
+</html>
